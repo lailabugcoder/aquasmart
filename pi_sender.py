@@ -2,8 +2,8 @@ import os, time, requests, board, adafruit_dht
 
 SITE = os.environ.get("SITE_URL", "http://localhost:5000")
 TOKEN = os.environ.get("PI_TOKEN", "")
-SOIL_ENABLED = False            # set True once the soil sensor is wired and calibrated
-DRY_RAW, WET_RAW = 0.60, 0.25   # measure with scan.py: sensor in air = dry, in water = wet
+SOIL_ENABLED = False            # set True once the soil sensor is wired/calibrated
+DRY_RAW, WET_RAW = 0.60, 0.25   # measure with scan.py
 
 dht = adafruit_dht.DHT22(board.D4)
 if SOIL_ENABLED:
@@ -12,7 +12,7 @@ if SOIL_ENABLED:
 
 
 def soil_pct():
-    pct = (soil.value - DRY_RAW) / (WET_RAW - DRY_RAW) * 100   # works if the scale runs either way
+    pct = (soil.value - DRY_RAW) / (WET_RAW - DRY_RAW) * 100   # works either way
     return max(0, min(100, pct))
 
 
