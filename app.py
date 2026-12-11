@@ -24,11 +24,11 @@ supabase_admin = (
 KEY = os.environ.get("OPENWEATHER_KEY", "")
 TOKEN = os.environ.get("PI_TOKEN", "")
 CITY = os.environ.get("CITY", "Pembroke Pines")
-AI_KEY = os.environ.get("ANTHROPIC_API_KEY", "")           # optional: turns on the AI advisor
+AI_KEY = os.environ.get("ANTHROPIC_API_KEY", "")           # optional: AI advisor
 MODEL = os.environ.get("AI_MODEL", "claude-sonnet-5-5")
-HF_TOKEN = os.environ.get("HF_TOKEN", "")                 # optional: free AI advisor through Hugging Face
+HF_TOKEN = os.environ.get("HF_TOKEN", "")                
 HF_MODEL = os.environ.get("HF_MODEL", "meta-llama/Llama-3.1-8B-Instruct")
-LLM_KEY = os.environ.get("LLM_API_KEY", "")                # any OpenAI-compatible provider (Gemini, OpenRouter, ...)
+LLM_KEY = os.environ.get("LLM_API_KEY", "")               
 LLM_URL = os.environ.get("LLM_BASE_URL", "").rstrip("/")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")
 HISTORY, WX, FX, AI_CALLS = [], {"t": 0, "d": None}, {"t": 0, "d": None}, []
@@ -116,7 +116,7 @@ def rules(addr):
     return False, f"Next allowed day for your address: {NAMES[nxt]}, before 10 AM or after 4 PM."
 
 
-def demo_data():                                          # simulated Pi readings so judges can preview the sensor features
+def demo_data():                                          # simulated Pi readings
     now, hist = int(time.time()), []
     for i in range(24, -1, -1):
         t = now - i * 600
@@ -191,7 +191,7 @@ def advice():
         return jsonify(error="The AI advisor is not turned on for this site."), 503
     now = time.time()
     AI_CALLS[:] = [t for t in AI_CALLS if now - t < 3600]
-    if len(AI_CALLS) >= 20:                              # caps cost: 20 answers per hour for the whole site
+    if len(AI_CALLS) >= 20:                              # 20 answers per hour for the whole site
         return jsonify(error="The advisor is resting. Try again in a few minutes."), 429
     AI_CALLS.append(now)
     d = request.get_json(silent=True) or {}
@@ -210,7 +210,7 @@ def advice():
               "preparing for rain or heat), and one thing to check this week. Under 80 words total. Never invent numbers.")
     try:
         provider = None
-        if LLM_KEY and LLM_URL and LLM_MODEL:            # free provider chosen in Render settings
+        if LLM_KEY and LLM_URL and LLM_MODEL:            # free provider chosen in Render 
             provider = (LLM_URL, LLM_KEY, [LLM_MODEL])
         elif HF_TOKEN:
             provider = ("https://router.huggingface.co/v1", HF_TOKEN, list(dict.fromkeys([HF_MODEL, "deepseek-ai/DeepSeek-V3-0324"])))
@@ -226,7 +226,7 @@ def advice():
                                                          {"role": "user", "content": facts}]},
                                       timeout=25 if len(models) == 1 else 14)
                     body = r.json() if r.content else {}
-                    if isinstance(body, list):                   # some providers wrap errors in a list
+                    if isinstance(body, list):                 
                         body = body[0] if body else {}
                     if not isinstance(body, dict):
                         body = {}
